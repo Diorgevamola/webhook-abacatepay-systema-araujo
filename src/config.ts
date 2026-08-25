@@ -38,8 +38,23 @@ export const config = {
      * AbacatePay envia — o serviço registra o que chegou. Volte para true.
      */
     strictSignature: bool('ABACATEPAY_STRICT_SIGNATURE', true),
-    /** Se preenchido, só processa webhooks deste produto (prod_...). */
+    /**
+     * Se preenchido, só processa webhooks deste produto (prod_...).
+     * Mantido por compatibilidade — na prática o bill da AbacatePay não expõe
+     * productId (ver `productName` abaixo, que é o filtro que realmente vale).
+     */
     productId: opt('ABACATEPAY_PRODUCT_ID'),
+    /**
+     * Filtro principal. A cobrança da AbacatePay embute o produto por NOME,
+     * sem id estável — por isso a comparação é por igualdade exata (não
+     * "contém"), incluindo o caractere de travessão. A conta AbacatePay do
+     * Portal DPA tem produtos quase-duplicados com nomes quase idênticos
+     * (ex.: um usa "-" e outro "—"); comparação frouxa cruzaria produtos.
+     */
+    productName: opt(
+      'ABACATEPAY_PRODUCT_NAME',
+      '54 Dias Mais Preparado - Systema Araújo'
+    ),
   },
 
   smtp: {

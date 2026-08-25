@@ -77,9 +77,29 @@ async function processar(rawBody: Buffer) {
     return;
   }
 
-  if (config.abacate.productId && compra.produtoId && compra.produtoId !== config.abacate.productId) {
-    log('info', 'compra de outro produto, ignorada', {
-      orderId: compra.orderId, produtoId: compra.produtoId,
+  /**
+   * Filtro de produto — OBRIGATÓRIO, não opcional. A conta AbacatePay é
+   * compartilhada por vários produtos do Portal DPA e o webhook é da conta
+   * inteira (a API de criação de webhook não tem campo de produto). Sem este
+   * filtro, a compra de QUALQUER outro produto da conta (Luz para Cada Dia,
+   * Manual Prático, Cards de Segurança Familiar etc.) dispararia a entrega
+   * deste produto para o comprador errado.
+   *
+   * O bill da AbacatePay não expõe productId (confirmado inspecionando o
+   * checkout real) — só o nome do produto, então a comparação é por nome
+   * exato. Fail-closed: nome ausente ou diferente = ignora, nunca entrega.
+   */
+  const nomeEsperado = config.abacate.productName.trim();
+  const nomeMatch = nomeEsperado !== '' && compra.produtoNome.trim() === nomeEsperado;
+  const idFiltroAtivo = !!config.abacate.productId;
+  const idMatch = idFiltroAtivo && compra.produtoId === config.abacate.productId;
+
+  if (!nomeMatch && !idMatch) {
+    log('info', 'compra de outro produto da conta AbacatePay, ignorada', {
+      orderId: compra.orderId,
+      produtoNomeRecebido: compra.produtoNome,
+      produtoNomeEsperado: nomeEsperado,
+      produtoIdRecebido: compra.produtoId,
     });
     return;
   }
