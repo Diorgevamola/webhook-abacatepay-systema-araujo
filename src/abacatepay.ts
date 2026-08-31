@@ -103,7 +103,7 @@ function pick(obj: any, ...caminhos: string[]): string {
 
 /** Primeiro id de produto encontrado na lista de items do checkout. */
 function primeiroItemId(data: any): string {
-  const items = data?.items ?? data?.billing?.items ?? data?.products;
+  const items = data?.checkout?.items ?? data?.items ?? data?.billing?.items ?? data?.products;
   if (Array.isArray(items) && items.length) {
     const it = items[0];
     if (typeof it === 'string') return it;
@@ -113,7 +113,7 @@ function primeiroItemId(data: any): string {
 }
 
 function primeiroItemNome(data: any): string {
-  const items = data?.items ?? data?.billing?.items ?? data?.products;
+  const items = data?.checkout?.items ?? data?.items ?? data?.billing?.items ?? data?.products;
   if (Array.isArray(items) && items.length && typeof items[0] === 'object') {
     return pick(items[0], 'name', 'productName', 'product.name');
   }
@@ -135,7 +135,7 @@ export function parseCompra(payload: any): Compra {
   const evento = pick(payload, 'event', 'type').toLowerCase();
   const data = payload?.data ?? payload;
 
-  const status = pick(data, 'status', 'billing.status', 'payment.status').toUpperCase();
+  const status = pick(data, 'checkout.status', 'status', 'billing.status', 'payment.status').toUpperCase();
 
   const nome = pick(
     data,
@@ -157,7 +157,7 @@ export function parseCompra(payload: any): Compra {
 
   return {
     orderId:
-      pick(data, 'id', 'billing.id', 'externalId', 'billing.externalId') ||
+      pick(data, 'checkout.id', 'id', 'billing.id', 'checkout.externalId', 'externalId', 'billing.externalId') ||
       pick(payload, 'id') ||
       'sem-id',
     status,

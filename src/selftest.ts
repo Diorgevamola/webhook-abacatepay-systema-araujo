@@ -76,6 +76,24 @@ console.log('\n== parse do payload ==');
 }
 {
   const c = parseCompra({
+    event: 'checkout.completed',
+    apiVersion: 2,
+    data: {
+      checkout: {
+        id: 'bill_checkout_1',
+        externalId: '54-dias-mais-preparado-checkout-v3',
+        status: 'PAID',
+        items: [{ id: 'prod_checkout', quantity: 1 }],
+      },
+      customer: { name: 'Jos\u00e9 Manoel', email: 'jose@example.com' },
+    },
+  });
+  check('l\u00ea id da cobran\u00e7a em checkout', c.orderId === 'bill_checkout_1', c.orderId);
+  check('l\u00ea status da cobran\u00e7a em checkout', c.aprovada, JSON.stringify(c));
+  check('l\u00ea id do produto em checkout.items', c.produtoId === 'prod_checkout', c.produtoId);
+}
+{
+  const c = parseCompra({
     event: 'transparent.completed',
     data: {
       id: 'pix_1', status: 'PAID',
